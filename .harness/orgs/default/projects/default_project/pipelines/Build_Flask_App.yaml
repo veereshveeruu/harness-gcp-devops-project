@@ -1,0 +1,18 @@
+pipeline:
+  stages:
+    - steps:
+        - run:
+            script: echo "hello world"
+          name: Build_Flask_App
+          id: Build_Flask_App
+        - name: Build_Push_Docker
+          id: Build_Push_Docker
+          build:
+            uses: buildAndPushToGAR
+            with:
+              connector: account.gcp_connector
+              host: asia-south1-docker.pkg.dev
+              project_id: project-f00b66dd-6c69-4e87-a7b
+              image_name: harness-docker-repo/harness-flask-app
+              tags:
+                - v1
