@@ -16,3 +16,5 @@ pipeline:
               image_name: harness-docker-repo/harness-flask-app
               tags:
                 - v1
+              dockerfile: Dockerfile
+              context: .
