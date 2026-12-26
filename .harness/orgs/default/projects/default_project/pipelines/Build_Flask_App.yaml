@@ -70,7 +70,16 @@ pipeline:
       service:
         type: google-cloud-run
         items:
-          - harness_flask_app
+          - id: harness_flask_app
+            with:
+              overlay:
+                spec:
+                  artifacts:
+                    primary:
+                      primaryArtifactRef: flask_gar_artifact
+                      sources:
+                        - {}
+                type: GoogleCloudRun
       environment:
         items:
           - id: dev
