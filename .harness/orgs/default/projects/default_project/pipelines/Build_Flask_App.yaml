@@ -35,14 +35,6 @@ pipeline:
                 python3 -m pip install -r requirements.txt
               fi
               python3 -m pip install pytest-cov
-        - id: coverage
-          name: Upload Coverage
-          run:
-            shell: bash
-            script: |-
-              hcli cov upload
-            env:
-              CI_ENABLE_HCLI_FOR_TESTS: "true"
     - id: Docker_Build_Stage
       name: Docker_Build_Stage
       clone:
