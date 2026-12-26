@@ -65,3 +65,35 @@ pipeline:
                 - v1
               dockerfile: Dockerfile
               context: .
+    - name: Deploy_To_Cloud_Run
+      id: Deploy_To_Cloud_Run
+      service:
+        type: google-cloud-run
+        items:
+          - harness_flask_app
+      environment:
+        items:
+          - id: dev
+            all-infra: true
+            deploy-to: <+input>
+      steps:
+        - name: Google Cloud Run Deploy
+          id: googleCloudRunDeployStep
+          template:
+            uses: googleCloudRunDeployStep
+      rollback:
+        - group:
+            steps:
+              - name: Google Cloud Run Rollback
+                id: googleCloudRunRollbackStep
+                template:
+                  uses: googleCloudRunRollbackStep
+                  with:
+                    service: ${{rollback.data.SERVICE}}
+                    revision_metadata: ${{rollback.data.REVISION_METADATA}}
+          id: googleCloudRunBasicRollback
+          name: Google Cloud Run Basic Rollback
+      on-failure:
+        errors: all
+        action: stage-rollback
+      runtime: cloud
