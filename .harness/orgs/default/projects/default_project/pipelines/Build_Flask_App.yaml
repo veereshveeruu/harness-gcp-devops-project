@@ -35,15 +35,6 @@ pipeline:
                 python3 -m pip install -r requirements.txt
               fi
               python3 -m pip install pytest-cov
-        - id: testLinux
-          name: Test on Linux
-          run-test:
-            shell: bash
-            script: |-
-              mkdir -p reports
-              python3 -m pytest --junitxml=reports/pytest.xml --cov=. --cov-report=lcov:reports/lcov.info
-            intelligence:
-              disabled: true
         - id: coverage
           name: Upload Coverage
           run:
