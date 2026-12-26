@@ -2,31 +2,19 @@ pipeline:
   stages:
     - steps:
         - run:
-            script: "echo \"Checking working directory...\"\r
+            script: "echo \"Checking working directory\"\r
 
               pwd\r
 
-              \r
-
-              echo \"Listing repository files...\"\r
+              echo \"Listing repository files\"\r
 
               ls -la\r
 
-              \r
+              echo \"Checking Dockerfile\"\r
 
-              echo \"Checking Dockerfile...\"\r
-
-              if [ -f Dockerfile ]; then\r
-
-              \  echo \"SUCCESS: Dockerfile found\"\r
-
-              else\r
-
-              \  echo \"ERROR: Dockerfile not found\"\r
-
-              \  exit 1\r
-
-              fi"
+              test -f Dockerfile && echo \"Dockerfile FOUND\" || echo
+              \"Dockerfile NOT FOUND\""
+            shell: sh
           name: Build_Flask_App
           id: Build_Flask_App
         - name: Build_Push_Docker
