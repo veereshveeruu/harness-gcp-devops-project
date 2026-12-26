@@ -1,0 +1,23 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: harness-flask-app
+  labels:
+    cloud.googleapis.com/location: asia-south1
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: '0'
+        autoscaling.knative.dev/maxScale: '2'
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      containers:
+        - image: asia-south1-docker.pkg.dev/project-f00b66dd-6c69-4e87-a7b/harness-docker-repo/harness-flask-app:v1
+          ports:
+            - containerPort: 5000
+          resources:
+            limits:
+              cpu: '1'
+              memory: 512Mi
