@@ -1,24 +1,76 @@
 pipeline:
+  id: Build_Flask_App
+  name: Build_Flask_App
+  clone:
+    connector: account.github-devops-connector
+    enabled: true
+    ref:
+      type: branch
+      name: main
   stages:
-    - steps:
-        - run:
-            script: "echo \"Checking working directory\"\r
-
-              pwd\r
-
-              echo \"Listing repository files\"\r
-
-              ls -la\r
-
-              echo \"Checking Dockerfile\"\r
-
-              test -f Dockerfile && echo \"Dockerfile FOUND\" || echo
-              \"Dockerfile NOT FOUND\""
-            shell: sh
+    - id: pythonPipBuildTestHostedLinuxStage_1
+      name: Python pip Build and Test on Harness Cloud (Linux)
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+        paths:
+          - .harness-cache/pip
+        key: <+pipeline.identifier>-python-pip-{{ checksum "requirements.txt" }}
+        policy: pull-push
+      steps:
+        - id: setupPython
+          name: Setup Python
+          template:
+            uses: setupPython@1.0.0
+        - id: installDependenciesLinux
+          name: Install Dependencies on Linux
+          run:
+            shell: bash
+            script: |-
+              export PIP_CACHE_DIR="$PWD/.harness-cache/pip"
+              mkdir -p "$PIP_CACHE_DIR"
+              python3 -m pip install --upgrade pip
+              if [ -f requirements.txt ]; then
+                python3 -m pip install -r requirements.txt
+              fi
+              python3 -m pip install pytest-cov
+        - id: testLinux
+          name: Test on Linux
+          run-test:
+            shell: bash
+            script: |-
+              mkdir -p reports
+              python3 -m pytest --junitxml=reports/pytest.xml --cov=. --cov-report=lcov:reports/lcov.info
+            intelligence:
+              disabled: true
+        - id: coverage
+          name: Upload Coverage
+          run:
+            shell: bash
+            script: |-
+              hcli cov upload
+            env:
+              CI_ENABLE_HCLI_FOR_TESTS: "true"
+    - id: Docker_Build_Stage
+      name: Docker_Build_Stage
+      clone:
+        enabled: true
+      steps:
+        - id: Build_Flask_App
           name: Build_Flask_App
-          id: Build_Flask_App
-        - name: Build_Push_Docker
-          id: Build_Push_Docker
+          run:
+            shell: bash
+            script: |-
+              echo "Checking working directory"
+              pwd
+              echo "Listing repository files"
+              ls -la
+              echo "Checking Dockerfile"
+              test -f Dockerfile || { echo "Dockerfile NOT FOUND"; exit 1; }
+              echo "Dockerfile FOUND"
+        - id: Build_Push_Docker
+          name: Build_Push_Docker
           build:
             uses: buildAndPushToGAR
             with:
