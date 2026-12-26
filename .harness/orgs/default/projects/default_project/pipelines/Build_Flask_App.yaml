@@ -2,7 +2,7 @@ pipeline:
   id: Build_Flask_App
   name: Build_Flask_App
   clone:
-    connector: account.github-devops-connector
+    connector: account.github_devops_connector
     enabled: true
     ref:
       type: branch
